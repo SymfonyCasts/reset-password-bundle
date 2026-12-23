@@ -10,6 +10,7 @@
 namespace SymfonyCasts\Bundle\ResetPassword;
 
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
+use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 
 /**
@@ -20,7 +21,8 @@ use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
  *
  * @template TUser of object = object
  *
- * @method ResetPasswordToken generateFakeResetToken(?int $resetRequestLifetime = null) Generates a fake ResetPasswordToken.
+ * @method ResetPasswordToken                   generateFakeResetToken(?int $resetRequestLifetime = null) Generates a fake ResetPasswordToken.
+ * @method ResetPasswordRequestInterface<TUser> validateTokenAndFetchRequest(string $fullToken)           Validates a reset request and fetches it from persistence.
  */
 interface ResetPasswordHelperInterface
 {
