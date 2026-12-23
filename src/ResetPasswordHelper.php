@@ -124,6 +124,24 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
      */
     public function validateTokenAndFetchUser(string $fullToken): object
     {
+        return $this->validateTokenAndFetchRequest($fullToken)->getUser();
+    }
+
+    /**
+     * Validate a reset request and fetch it from persistence.
+     *
+     * Unlike validateTokenAndFetchUser(), this gives access to the fields the
+     * application added to its reset request entity.
+     *
+     * @param string $fullToken selector string + verifier string provided by the user
+     *
+     * @return ResetPasswordRequestInterface<TUser>
+     *
+     * @throws ExpiredResetPasswordTokenException
+     * @throws InvalidResetPasswordTokenException
+     */
+    public function validateTokenAndFetchRequest(string $fullToken): ResetPasswordRequestInterface
+    {
         $this->resetPasswordCleaner->handleGarbageCollection();
 
         if (40 !== \strlen($fullToken)) {
@@ -152,7 +170,7 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
             throw new InvalidResetPasswordTokenException();
         }
 
-        return $user;
+        return $resetRequest;
     }
 
     /**

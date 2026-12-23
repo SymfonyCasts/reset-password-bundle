@@ -238,6 +238,39 @@ class ResetPasswordHelperTest extends TestCase
 
     public function testValidateTokenFetchesUserIfTokenNotExpired(): void
     {
+        $user = new \stdClass();
+
+        $this->mockResetRequest
+            ->expects($this->once())
+            ->method('isExpired')
+            ->willReturn(false)
+        ;
+
+        $this->mockResetRequest
+            ->expects($this->atLeastOnce())
+            ->method('getUser')
+            ->willReturn($user)
+        ;
+
+        $this->mockResetRequest
+            ->expects($this->once())
+            ->method('getExpiresAt')
+            ->willReturn(new \DateTimeImmutable())
+        ;
+
+        $this->mockRepo
+            ->expects($this->once())
+            ->method('findResetPasswordRequest')
+            ->with(substr($this->randomToken, 0, 20))
+            ->willReturn($this->mockResetRequest)
+        ;
+
+        $helper = $this->getPasswordResetHelper();
+        self::assertSame($user, $helper->validateTokenAndFetchUser($this->randomToken));
+    }
+
+    public function testValidateTokenFetchesRequestIfTokenNotExpired(): void
+    {
         $this->mockResetRequest
             ->expects($this->once())
             ->method('isExpired')
@@ -264,7 +297,7 @@ class ResetPasswordHelperTest extends TestCase
         ;
 
         $helper = $this->getPasswordResetHelper();
-        $helper->validateTokenAndFetchUser($this->randomToken);
+        self::assertSame($this->mockResetRequest, $helper->validateTokenAndFetchRequest($this->randomToken));
     }
 
     public function testValidateTokenThrowsExceptionIfTokenAndVerifierDoNotMatch(): void
