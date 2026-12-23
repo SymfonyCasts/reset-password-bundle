@@ -79,11 +79,12 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
      * Some of the cryptographic strategies were taken from
      * https://paragonie.com/blog/2017/02/split-tokens-token-based-authentication-protocols-without-side-channels
      *
-     * @param TUser $user
+     * @param TUser                $user
+     * @param array<string, mixed> $context
      *
      * @throws TooManyPasswordRequestsException
      */
-    public function generateResetToken(object $user, ?int $resetRequestLifetime = null): ResetPasswordToken
+    public function generateResetToken(object $user, ?int $resetRequestLifetime = null, array $context = []): ResetPasswordToken
     {
         $this->resetPasswordCleaner->handleGarbageCollection();
 
@@ -103,7 +104,8 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
             $user,
             $expiresAt,
             $tokenComponents->getSelector(),
-            $tokenComponents->getHashedToken()
+            $tokenComponents->getHashedToken(),
+            $context
         );
 
         $this->repository->persistResetPasswordRequest($passwordResetRequest);

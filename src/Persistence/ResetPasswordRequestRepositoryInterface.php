@@ -24,13 +24,14 @@ interface ResetPasswordRequestRepositoryInterface
     /**
      * Create a new ResetPasswordRequest object.
      *
-     * @param TUser  $user        User entity - typically implements Symfony\Component\Security\Core\User\UserInterface
-     * @param string $selector    A non-hashed random string used to fetch a request from persistence
-     * @param string $hashedToken The hashed token used to verify a reset request
+     * @param TUser                $user        User entity - typically implements Symfony\Component\Security\Core\User\UserInterface
+     * @param string               $selector    A non-hashed random string used to fetch a request from persistence
+     * @param string               $hashedToken The hashed token used to verify a reset request
+     * @param array<string, mixed> $context     Context provided to ResetPasswordHelperInterface::generateResetToken() (to be added to interface in 2.0)
      *
      * @return ResetPasswordRequestInterface<TUser>
      */
-    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequestInterface;
+    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken/* , array $context = [] */): ResetPasswordRequestInterface;
 
     /**
      * Get the unique user entity identifier from persistence.

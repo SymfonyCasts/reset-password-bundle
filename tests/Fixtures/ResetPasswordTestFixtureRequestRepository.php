@@ -33,11 +33,15 @@ final class ResetPasswordTestFixtureRequestRepository extends ServiceEntityRepos
         parent::__construct($registry, ResetPasswordTestFixtureRequest::class);
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     public function createResetPasswordRequest(
         object $user,
         \DateTimeInterface $expiresAt,
         string $selector,
         string $hashedToken,
+        array $context = [],
     ): ResetPasswordRequestInterface {
     }
 }
