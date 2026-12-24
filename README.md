@@ -192,6 +192,38 @@ public function profile(Request $request, User $user, ResetPasswordRequestReposi
 }
 ```
 
+### Passing extra context to `createResetPasswordRequest()`
+
+`ResetPasswordHelper::generateResetToken()` accepts an optional `$context` array as
+its third argument. It is forwarded to your repository's `createResetPasswordRequest()`,
+which lets you store extra data on the request (e.g. the IP address it came from):
+
+```php
+// ResetPasswordController
+
+$resetToken = $this->resetPasswordHelper->generateResetToken($user, null, [
+    'ip' => $request->getClientIp(),
+]);
+```
+
+To receive it, add an `array $context = []` argument to `createResetPasswordRequest()`
+in your repository:
+
+```php
+// src/Repository/ResetPasswordRequestRepository.php
+
+public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken, array $context = []): ResetPasswordRequestInterface
+{
+    // Assumes you added an $ip argument and property to your ResetPasswordRequest entity
+    return new ResetPasswordRequest($user, $expiresAt, $selector, $hashedToken, $context['ip'] ?? null);
+}
+```
+
+> [!NOTE]
+> The `$context` argument will only be added to `ResetPasswordRequestRepositoryInterface`
+> in 2.0. Until then, a repository that keeps the 4-argument signature silently
+> ignores any context passed to `generateResetToken()`.
+
 ### Case-sensitive `selector` lookups on MySQL / MariaDB
 
 The `selector` column mapped in `ResetPasswordRequestTrait` doesn't set an explicit

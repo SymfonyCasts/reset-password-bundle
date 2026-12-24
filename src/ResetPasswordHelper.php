@@ -100,13 +100,21 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
 
         $tokenComponents = $this->tokenGenerator->createToken($expiresAt, $this->repository->getUserIdentifier($user));
 
-        $passwordResetRequest = $this->repository->createResetPasswordRequest(
-            $user,
-            $expiresAt,
-            $tokenComponents->getSelector(),
-            $tokenComponents->getHashedToken(),
-            $context
-        );
+        // Only pass $context when provided, so existing repositories are not affected (to be simplified in 2.0)
+        $passwordResetRequest = [] === $context
+            ? $this->repository->createResetPasswordRequest(
+                $user,
+                $expiresAt,
+                $tokenComponents->getSelector(),
+                $tokenComponents->getHashedToken()
+            )
+            : $this->repository->createResetPasswordRequest(
+                $user,
+                $expiresAt,
+                $tokenComponents->getSelector(),
+                $tokenComponents->getHashedToken(),
+                $context
+            );
 
         $this->repository->persistResetPasswordRequest($passwordResetRequest);
 
