@@ -433,6 +433,35 @@ class ResetPasswordHelperTest extends TestCase
         self::assertLessThan(new \DateTimeImmutable('+35 seconds'), $expiresAt);
     }
 
+    public function testContextIsPassedToCreateResetPasswordRequest(): void
+    {
+        $context = ['ip' => '127.0.0.1'];
+
+        $this->mockRepo
+            ->expects($this->once())
+            ->method('createResetPasswordRequest')
+            ->with(self::anything(), self::anything(), self::anything(), self::anything(), $context)
+            ->willReturn(new ResetPasswordTestFixtureRequest())
+        ;
+
+        $this->getPasswordResetHelper()->generateResetToken(new \stdClass(), null, $context);
+    }
+
+    public function testContextIsNotPassedToCreateResetPasswordRequestWhenEmpty(): void
+    {
+        $this->mockRepo
+            ->expects($this->once())
+            ->method('createResetPasswordRequest')
+            ->willReturnCallback(static function (): ResetPasswordTestFixtureRequest {
+                self::assertSame(4, \func_num_args());
+
+                return new ResetPasswordTestFixtureRequest();
+            })
+        ;
+
+        $this->getPasswordResetHelper()->generateResetToken(new \stdClass());
+    }
+
     public function testExpiresAtHasNoMicroseconds(): void
     {
         self::mockTime(new \DateTimeImmutable('2026-10-20 12:00:00.600000'));

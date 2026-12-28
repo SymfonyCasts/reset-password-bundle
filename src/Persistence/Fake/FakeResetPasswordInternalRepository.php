@@ -28,7 +28,10 @@ use SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepository
  */
 final class FakeResetPasswordInternalRepository implements ResetPasswordRequestRepositoryInterface
 {
-    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequestInterface
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken, array $context = []): ResetPasswordRequestInterface
     {
         throw new FakeRepositoryException();
     }

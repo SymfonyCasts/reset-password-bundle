@@ -25,11 +25,15 @@ class ResetPasswordRequestRepositoryTraitTest extends TestCase
         $fixture = new class implements ResetPasswordRequestRepositoryInterface {
             use ResetPasswordRequestRepositoryTrait;
 
+            /**
+             * @param array<string, mixed> $context
+             */
             public function createResetPasswordRequest(
                 object $user,
                 \DateTimeInterface $expiresAt,
                 string $selector,
                 string $hashedToken,
+                array $context = [],
             ): ResetPasswordRequestInterface {
             }
         };

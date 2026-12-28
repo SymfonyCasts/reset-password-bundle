@@ -79,11 +79,12 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
      * Some of the cryptographic strategies were taken from
      * https://paragonie.com/blog/2017/02/split-tokens-token-based-authentication-protocols-without-side-channels
      *
-     * @param TUser $user
+     * @param TUser                $user
+     * @param array<string, mixed> $context
      *
      * @throws TooManyPasswordRequestsException
      */
-    public function generateResetToken(object $user, ?int $resetRequestLifetime = null): ResetPasswordToken
+    public function generateResetToken(object $user, ?int $resetRequestLifetime = null, array $context = []): ResetPasswordToken
     {
         $this->resetPasswordCleaner->handleGarbageCollection();
 
@@ -99,12 +100,21 @@ class ResetPasswordHelper implements ResetPasswordHelperInterface
 
         $tokenComponents = $this->tokenGenerator->createToken($expiresAt, $this->repository->getUserIdentifier($user));
 
-        $passwordResetRequest = $this->repository->createResetPasswordRequest(
-            $user,
-            $expiresAt,
-            $tokenComponents->getSelector(),
-            $tokenComponents->getHashedToken()
-        );
+        // Only pass $context when provided, so existing repositories are not affected (to be simplified in 2.0)
+        $passwordResetRequest = [] === $context
+            ? $this->repository->createResetPasswordRequest(
+                $user,
+                $expiresAt,
+                $tokenComponents->getSelector(),
+                $tokenComponents->getHashedToken()
+            )
+            : $this->repository->createResetPasswordRequest(
+                $user,
+                $expiresAt,
+                $tokenComponents->getSelector(),
+                $tokenComponents->getHashedToken(),
+                $context
+            );
 
         $this->repository->persistResetPasswordRequest($passwordResetRequest);
 
